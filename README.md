@@ -2,7 +2,7 @@
 
 Responde las consultas de tu negocio por WhatsApp. Tú pones tus claves, eliges la IA y escribes los datos de tu negocio en un archivo de texto. No usa librerías externas y se conecta por la API oficial de Meta.
 
-> **Estado:** probado con Gemini real en la terminal y con Meta y Claude simulados. Todavía no se ha probado con un número real de WhatsApp.
+> **Estado:** probado con Gemini y el número de prueba de WhatsApp. Con Claude, por ahora, solo con respuestas simuladas.
 
 ## 1. Pruébalo en la terminal
 
@@ -54,7 +54,13 @@ cloudflared tunnel --url http://localhost:3000
 
 7. En la configuración del webhook de Meta, pon esa dirección terminada en `/webhook` y tu palabra inventada. Suscríbete a **messages**.
 8. Publica la app. Mientras esté sin publicar, Meta no entrega mensajes reales, ni siquiera los tuyos. Te pedirá la dirección de una política de privacidad: escribe la tuya. `privacidad.html` es la de nuestra demostración y sirve de ejemplo.
-9. Escríbele al número desde tu celular.
+9. Enlaza la cuenta con tu app, una sola vez. Si falta, el bot no recibe nada y Meta no muestra ningún error. Usa el *identificador de la cuenta de mensajes*, que está junto al del número:
+
+```
+node bot.js enlazar 123456789
+```
+
+10. Escríbele al número desde tu celular.
 
 El bot funciona mientras tu PC y las dos terminales estén abiertos. Para tenerlo siempre encendido necesitas un servidor.
 
@@ -85,7 +91,7 @@ No lee audios ni fotos, no guarda pedidos, no cobra y no avisa a una persona. Ta
 | `respondió 429` | Se agotó el límite de tu IA; espera o revisa tu plan |
 | `respondió 401` o `403` | La clave o el token no es válido, o ya venció |
 | Meta no verifica el webhook | Que el bot y el túnel estén abiertos, y que la palabra sea la misma |
-| El bot no contesta | Que estés suscrito a **messages** y que `WHATSAPP_PHONE_ID` sea el correcto |
+| El bot no contesta | Que la app esté publicada, que hayas enlazado la cuenta (paso 9), que estés suscrito a **messages** y que `WHATSAPP_PHONE_ID` sea el correcto |
 
 ## Pruebas
 

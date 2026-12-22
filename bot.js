@@ -1,5 +1,6 @@
 // Bot de WhatsApp con Gemini o Claude. Sin librerías externas: solo Node 22 o superior.
 //   node bot.js chat   conversa en la terminal, sin WhatsApp
+//   node bot.js enlazar ID   une tu cuenta de WhatsApp con tu app (una sola vez)
 //   node bot.js        recibe y contesta mensajes de WhatsApp
 import http from "node:http";
 import { createHmac, timingSafeEqual } from "node:crypto";
@@ -206,7 +207,22 @@ function exigir(...nombres) {
   process.exit(1);
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+const directo = process.argv[1] === fileURLToPath(import.meta.url);
+if (directo && process.argv[2] === "enlazar") {
+  exigir("WHATSAPP_TOKEN");
+  const cuenta = process.argv[3] ?? "";
+  if (!/^\d+$/.test(cuenta)) {
+    console.error("Escribe el identificador de la cuenta de mensajes: node bot.js enlazar 123456789");
+    process.exit(1);
+  }
+  try {
+    await pedir(`${GRAPH}/${cuenta}/subscribed_apps`, { authorization: `Bearer ${env.WHATSAPP_TOKEN}` }, {});
+    console.log("Cuenta enlazada con tu app.");
+  } catch (e) {
+    console.error("No se pudo enlazar:", e.message);
+    process.exitCode = 1;
+  }
+} else if (directo) {
   if (!Object.hasOwn(MOTORES, IA)) {
     console.error(`IA=${IA} no existe. Usa gemini o claude.`);
     process.exit(1);
