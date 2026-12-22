@@ -61,6 +61,7 @@ test("contesta al teléfono, sin exponer claves en la dirección", async () => {
   assert.match(enviados[0].url, /\/111\/messages$/);
   assert.doesNotMatch(ia[0].url, /prueba/);
   assert.match(JSON.stringify(ia[0].cuerpo), /Pizzería La Esquina/);
+  assert.match(JSON.stringify(ia[0].cuerpo), new RegExp("Ahora es .*" + new Date().getFullYear()));
 });
 
 test("contesta a quien oculta su teléfono con nombre de usuario", async () => {

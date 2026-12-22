@@ -70,7 +70,8 @@ El bot funciona mientras tu PC y las dos terminales estén abiertos. Para tenerl
 - **WhatsApp también cobra.** Cada número tiene [1.000 mensajes de servicio gratis al mes](https://developers.facebook.com/docs/whatsapp/pricing).
 - **Solo para tu negocio.** Meta [no permite](https://www.facebook.com/legal/Meta-Terms-for-WhatsApp-Business-Platform) ofrecer un asistente de IA general como función principal.
 - **Avisa que es un bot** y que los mensajes los procesa una IA. Revisa la ley de datos personales de tu país.
-- **La IA se equivoca.** No la uses para temas médicos, legales ni para confirmar pagos.
+- **La IA se equivoca, también al sumar.** En una prueba dio un total sin el reparto. Desde que escribe la cuenta línea por línea acertó seis de seis, pero una persona debe confirmar cada pedido. No la uses para temas médicos ni legales.
+- **Revisa la hora.** El bot usa la fecha y la zona horaria del equipo donde funciona.
 
 ## Qué hace para cuidarte
 
