@@ -53,7 +53,8 @@ cloudflared tunnel --url http://localhost:3000
 ```
 
 7. En la configuración del webhook de Meta, pon esa dirección terminada en `/webhook` y tu palabra inventada. Suscríbete a **messages**.
-8. Escríbele al número desde tu celular.
+8. Publica la app. Mientras esté sin publicar, Meta no entrega mensajes reales, ni siquiera los tuyos. Te pedirá la dirección de una política de privacidad: escribe la tuya. `privacidad.html` es la de nuestra demostración y sirve de ejemplo.
+9. Escríbele al número desde tu celular.
 
 El bot funciona mientras tu PC y las dos terminales estén abiertos. Para tenerlo siempre encendido necesitas un servidor.
 
