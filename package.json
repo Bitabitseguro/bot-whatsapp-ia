@@ -1,0 +1,10 @@
+{
+  "name": "bot-whatsapp-ia",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bot de WhatsApp para negocios con Gemini o Claude, sin librerías externas",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": { "chat": "node bot.js chat", "start": "node bot.js", "test": "node --test" },
+  "license": "MIT"
+}
