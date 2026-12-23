@@ -1,8 +1,10 @@
 // Bot de WhatsApp con Gemini o Claude. Sin librerías externas: solo Node 22 o superior.
 //   node bot.js chat   conversa en la terminal, sin WhatsApp
 //   node bot.js enlazar ID   une tu cuenta de WhatsApp con tu app (una sola vez)
-//   node bot.js        recibe y contesta mensajes de WhatsApp
+//   node bot.js encender   todo junto: el bot, el túnel y la conexión con Meta
+//   node bot.js        solo recibe y contesta mensajes de WhatsApp
 import http from "node:http";
+import { spawn } from "node:child_process";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { createInterface } from "node:readline";
@@ -202,6 +204,51 @@ export const servidor = http.createServer(async (req, res) => {
   }
 });
 
+// ---------- Conexión con Meta ----------
+
+/** Le dice a Meta en qué dirección escucha el bot y enlaza la cuenta. Reintenta, porque una dirección nueva tarda en funcionar. */
+export async function conectar(direccion, intentos = 24, espera = 5000) {
+  const app = { authorization: `Bearer ${env.WHATSAPP_APP_ID}|${env.WHATSAPP_APP_SECRET}` };
+  const datos = { object: "whatsapp_business_account", callback_url: `${direccion}/webhook`, verify_token: env.WHATSAPP_VERIFY_TOKEN, fields: "messages" };
+  for (let i = 1; ; i++) {
+    try {
+      await pedir(`${GRAPH}/${env.WHATSAPP_APP_ID}/subscriptions`, app, datos);
+      await pedir(`${GRAPH}/${env.WHATSAPP_CUENTA_ID}/subscribed_apps`, { authorization: `Bearer ${env.WHATSAPP_TOKEN}` }, {});
+      return console.log("Listo: WhatsApp está conectado con el bot.");
+    } catch (e) {
+      if (i === intentos) return console.error("No se pudo conectar con Meta:", e.message);
+      if (i === 1) console.log("Conectando con Meta, puede tardar un minuto...");
+      await new Promise((r) => setTimeout(r, espera));
+    }
+  }
+}
+
+/** Abre un túnel gratuito de Cloudflare. Su dirección cambia cada vez, por eso se avisa a Meta cada vez. */
+function abrirTunel(puerto) {
+  const tunel = spawn("cloudflared", ["tunnel", "--url", `http://localhost:${puerto}`], { stdio: ["ignore", "ignore", "pipe"] });
+  const cerrar = () => tunel.kill();
+  process.once("exit", cerrar);
+  let direccion, registro = "";
+  tunel.stderr.on("data", (t) => {
+    if (direccion) return;
+    registro += t;
+    direccion = registro.match(/https:\/\/(?!api\.)[a-z0-9-]+\.trycloudflare\.com/)?.[0];
+    if (direccion) {
+      console.log("Túnel abierto:", direccion);
+      conectar(direccion);
+    }
+  });
+  tunel.on("error", () => {
+    console.error("Falta cloudflared. Instálalo, cierra esta ventana y abre otra.");
+    process.exit(1);
+  });
+  tunel.on("exit", () => {
+    process.off("exit", cerrar);
+    console.error("El túnel se cerró. Abro otro en 10 segundos.");
+    setTimeout(abrirTunel, 10_000, puerto);
+  });
+}
+
 // ---------- Inicio ----------
 
 function exigir(...nombres) {
@@ -245,8 +292,19 @@ if (directo && process.argv[2] === "enlazar") {
     consola.close();
   } else {
     exigir("WHATSAPP_TOKEN", "WHATSAPP_PHONE_ID", "WHATSAPP_APP_SECRET", "WHATSAPP_VERIFY_TOKEN");
+    const encender = process.argv[2] === "encender";
+    const publica = env.PUBLIC_URL || env.RENDER_EXTERNAL_URL; // en un servidor la dirección es fija
+    if (encender || publica) exigir("WHATSAPP_APP_ID", "WHATSAPP_CUENTA_ID");
     setInterval(limpiar, HORA).unref();
     const puerto = Number(env.PORT || 3000);
-    servidor.listen(puerto, () => console.log(`Bot con ${IA} escuchando en http://localhost:${puerto}/webhook`));
+    servidor.on("error", (e) => {
+      console.error(e.code === "EADDRINUSE" ? "El bot ya está encendido en otra ventana." : e.message);
+      process.exit(1);
+    });
+    servidor.listen(puerto, () => {
+      console.log(`Bot con ${IA} escuchando en http://localhost:${puerto}/webhook`);
+      if (encender) abrirTunel(puerto);
+      else if (publica) conectar(publica);
+    });
   }
 }

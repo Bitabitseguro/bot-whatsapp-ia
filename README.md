@@ -8,14 +8,22 @@ Responde las consultas de tu negocio por WhatsApp. Tú pones tus claves, eliges 
 
 Necesitas [Node.js](https://nodejs.org) 22 o superior.
 
-1. Descarga el proyecto: botón verde **Code** y luego **Download ZIP**. Descomprímelo y abre una terminal en esa carpeta.
-2. Copia `.env.example` y nombra la copia `.env`.
-3. En `.env`, elige `IA=gemini` o `IA=claude` y pega **solo** la clave de esa IA.
-4. Escribe:
+1. Descarga el proyecto: botón verde **Code** y luego **Download ZIP**. Descomprímelo, entra en la carpeta, haz clic derecho y elige **Abrir en Terminal**.
+2. Crea tu archivo de claves y ábrelo:
+
+```
+copy .env.example .env
+notepad .env
+```
+
+3. Elige `IA=gemini` o `IA=claude`, pega **solo** la clave de esa IA y guarda.
+4. Conversa con el bot:
 
 ```
 node bot.js chat
 ```
+
+En Mac o Linux, usa `cp` en vez de `copy` y tu editor en vez de `notepad`.
 
 | | Gemini | Claude |
 |---|---|---|
@@ -34,35 +42,50 @@ Cambia `negocio.md` por tus datos: horario, precios, direcciones y contacto. El 
 Meta cambia sus menús a menudo. Si algo no coincide, sigue su [guía oficial](https://developers.facebook.com/docs/whatsapp/cloud-api/get-started).
 
 1. En [Meta for Developers](https://developers.facebook.com/apps), crea una app con el caso de uso **Conectar con clientes a través de WhatsApp**.
-2. En la configuración de la API, genera un token, y copia el token y el identificador del número (*Phone number ID*). Usa el número de prueba que ofrece Meta: no conectes tu número personal.
-3. Copia la clave secreta de la app (*App Secret*), en la configuración básica.
-4. Completa en `.env`:
+2. En la configuración de la API, elige el número de prueba que presta Meta como remitente y agrega tu celular como destinatario. No conectes tu número personal.
+3. Completa en `.env`:
 
-| Dato | Qué es |
+| Dato | Dónde está |
 |---|---|
-| `WHATSAPP_TOKEN` | El token. El temporal vence pronto; para uso continuo crea uno de usuario del sistema |
-| `WHATSAPP_PHONE_ID` | El identificador del número, no el teléfono |
-| `WHATSAPP_APP_SECRET` | La clave secreta: permite descartar mensajes falsos |
+| `WHATSAPP_TOKEN` | Configuración de la API, **Generar token**. Vence en pocas horas: mira el paso 4 |
+| `WHATSAPP_PHONE_ID` | Ahí mismo: identificador del número de teléfono. No es el teléfono |
+| `WHATSAPP_CUENTA_ID` | Ahí mismo: identificador de la cuenta de WhatsApp Business |
+| `WHATSAPP_APP_ID` | Configuración de la app, **Básica**: identificador de la app |
+| `WHATSAPP_APP_SECRET` | Ahí mismo: clave secreta. Permite descartar mensajes falsos |
 | `WHATSAPP_VERIFY_TOKEN` | Una palabra larga que inventas tú |
 
-5. Inicia el bot con `node bot.js`.
-6. Meta necesita una dirección pública con HTTPS. Para probar desde tu PC, instala [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/) y, en otra terminal, escribe:
+4. Para dejarlo encendido necesitas un token que dure. En la [configuración del negocio](https://business.facebook.com/settings), entra en **Usuarios del sistema**, crea uno, asígnale la app y la cuenta de WhatsApp con control total, y genera un token con los permisos `business_management`, `whatsapp_business_messaging` y `whatsapp_business_management`. [Guía de Meta](https://developers.facebook.com/documentation/business-messaging/whatsapp/access-tokens).
+5. En **Publicar**, publica la app. Mientras esté sin publicar, Meta no entrega mensajes reales, ni siquiera los tuyos. Te pedirá la dirección de una política de privacidad: escribe la tuya. `privacidad.html` es la de nuestra demostración y sirve de ejemplo.
+
+## 4. Enciéndelo
+
+Instala cloudflared, que le da a tu PC una dirección pública gratuita, y abre una terminal nueva:
 
 ```
-cloudflared tunnel --url http://localhost:3000
+winget install Cloudflare.cloudflared
 ```
 
-7. En la configuración del webhook de Meta, pon esa dirección terminada en `/webhook` y tu palabra inventada. Suscríbete a **messages**.
-8. Publica la app. Mientras esté sin publicar, Meta no entrega mensajes reales, ni siquiera los tuyos. Te pedirá la dirección de una política de privacidad: escribe la tuya. `privacidad.html` es la de nuestra demostración y sirve de ejemplo.
-9. Enlaza la cuenta con tu app, una sola vez. Si falta, el bot no recibe nada y Meta no muestra ningún error. Usa el *identificador de la cuenta de mensajes*, que está junto al del número:
+En Windows, abre `encender.bat` con doble clic. En cualquier sistema:
 
 ```
-node bot.js enlazar 123456789
+node bot.js encender
 ```
 
-10. Escríbele al número desde tu celular.
+Ese comando enciende el bot, abre el túnel, le avisa la dirección a Meta y enlaza tu cuenta. Cuando diga **Listo: WhatsApp está conectado con el bot**, escríbele al número desde tu celular.
 
-El bot funciona mientras tu PC y las dos terminales estén abiertos. Para tenerlo siempre encendido necesitas un servidor.
+## 5. Déjalo corriendo
+
+**En tu PC (gratis):** `encender.bat` vuelve a encender el bot si se cae. Para que también arranque con Windows:
+
+1. Pulsa **Windows + R**, escribe `shell:startup` y acepta.
+2. Haz clic derecho en `encender.bat`, crea un acceso directo y muévelo a esa carpeta.
+3. En la configuración de energía, evita que el equipo se suspenda.
+
+La dirección del túnel cambia cada vez, pero el bot se la avisa solo a Meta. Cloudflare ofrece estos túneles para pruebas y no garantiza que estén siempre disponibles.
+
+**En un servidor:** no depende de tu PC. Usa `node bot.js` como comando de inicio y pon los datos de `.env` como variables de entorno, más `TZ` con tu zona horaria (por ejemplo, `America/Santiago`). El bot toma el puerto de `PORT` y se conecta solo con Meta si `PUBLIC_URL` tiene su dirección pública con HTTPS; en [Render](https://render.com/docs/web-services) esa dirección se detecta sola. Todavía no lo hemos probado en Render. Su [plan gratuito](https://render.com/docs/free) se duerme tras 15 minutos sin mensajes, tarda cerca de un minuto en despertar y no se recomienda para uso real.
+
+**Si prefieres hacerlo a mano:** enciende el bot con `node bot.js`, escribe en el webhook de Meta tu dirección terminada en `/webhook` y tu palabra inventada, suscríbete a **messages** y enlaza la cuenta con `node bot.js enlazar 123456789`.
 
 ## Antes de usarlo con clientes
 
@@ -91,8 +114,10 @@ No lee audios ni fotos, no guarda pedidos, no cobra y no avisa a una persona. Ta
 | `Falta completar en el archivo .env` | El nombre del archivo (`.env`, no `.env.txt`) y los datos que indica |
 | `respondió 429` | Se agotó el límite de tu IA; espera o revisa tu plan |
 | `respondió 401` o `403` | La clave o el token no es válido, o ya venció |
-| Meta no verifica el webhook | Que el bot y el túnel estén abiertos, y que la palabra sea la misma |
-| El bot no contesta | Que la app esté publicada, que hayas enlazado la cuenta (paso 9), que estés suscrito a **messages** y que `WHATSAPP_PHONE_ID` sea el correcto |
+| `Falta cloudflared` | Instálalo y abre una terminal nueva |
+| `No se pudo conectar con Meta` | El identificador de la app, la clave secreta y el identificador de la cuenta |
+| `El bot ya está encendido` | Hay otra ventana abierta; ciérrala |
+| Dice **Listo**, pero no contesta | Que la app esté publicada, que el token no haya vencido y que `WHATSAPP_PHONE_ID` sea el correcto |
 
 ## Pruebas
 

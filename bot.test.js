@@ -7,17 +7,18 @@ Object.assign(process.env, {
   IA: process.env.PROBAR_IA || "gemini",
   GEMINI_API_KEY: "g-prueba", ANTHROPIC_API_KEY: "a-prueba", GEMINI_MODELO: "", CLAUDE_MODELO: "",
   WHATSAPP_TOKEN: "w-prueba", WHATSAPP_PHONE_ID: "111", WHATSAPP_APP_SECRET: "secreto", WHATSAPP_VERIFY_TOKEN: "palabra",
+  WHATSAPP_APP_ID: "222", WHATSAPP_CUENTA_ID: "333",
   MAX_RESPUESTAS_DIA: "60",
 });
-const { firmaValida, responder, servidor } = await import("./bot.js");
+const { conectar, firmaValida, responder, servidor } = await import("./bot.js");
 
 const real = globalThis.fetch;
-let ia, enviados, fallaIA, base, n = 0;
+let ia, enviados, fallaIA, fallaMeta, base, n = 0;
 globalThis.fetch = async (url, op) => {
   const u = new URL(url);
   if (u.hostname === "localhost") return real(url, op);
   const cuerpo = JSON.parse(op.body);
-  if (u.hostname === "graph.facebook.com") { enviados.push({ url, op, cuerpo }); return Response.json({}); }
+  if (u.hostname === "graph.facebook.com") { enviados.push({ url, op, cuerpo }); return Response.json({}, { status: fallaMeta-- > 0 ? 400 : 200 }); }
   ia.push({ url, op, cuerpo });
   if (fallaIA) return Response.json({ error: { message: "cuota agotada" } }, { status: 429 });
   await new Promise((r) => setTimeout(r, 10));
@@ -28,7 +29,7 @@ globalThis.fetch = async (url, op) => {
 
 before(async () => { await new Promise((r) => servidor.listen(0, r)); base = `http://localhost:${servidor.address().port}/webhook`; });
 after(() => servidor.close());
-beforeEach(() => { ia = []; enviados = []; fallaIA = false; });
+beforeEach(() => { ia = []; enviados = []; fallaIA = false; fallaMeta = 0; });
 
 const firmar = (t) => "sha256=" + createHmac("sha256", "secreto").update(t).digest("hex");
 const mensaje = (extra) => ({ from: "56900000000", from_user_id: "CL.abc" + n, id: "wamid." + ++n, type: "text", text: { body: "¿Abren hoy?" }, ...extra });
@@ -110,4 +111,16 @@ test("limita por persona y por día", async () => {
   for (let i = 0; i < 60; i++) await responder("otro" + i, "hola");
   assert.ok(ia.length < 60);
   assert.match(await responder("nuevo", "hola"), /no puedo responder/);
+});
+
+test("le avisa a Meta la dirección, reintenta y enlaza la cuenta", async () => {
+  fallaMeta = 2; // la dirección nueva todavía no responde
+  await conectar("https://x.trycloudflare.com", 5, 1);
+  assert.deepEqual(enviados.map((e) => e.url.split("/").slice(-2).join("/")), [...Array(3).fill("222/subscriptions"), "333/subscribed_apps"]);
+  assert.equal(enviados[2].cuerpo.callback_url, "https://x.trycloudflare.com/webhook");
+  assert.equal(enviados[2].cuerpo.fields, "messages");
+  assert.equal(enviados[2].op.headers.authorization, "Bearer 222|secreto");
+  fallaMeta = 9;
+  await conectar("https://x.trycloudflare.com", 2, 1); // se rinde sin tumbar el bot
+  assert.equal(enviados.length, 6);
 });
