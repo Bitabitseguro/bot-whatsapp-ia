@@ -1,6 +1,6 @@
 {
   "name": "bot-whatsapp-ia",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "description": "Bot de WhatsApp para negocios con Gemini o Claude, sin librerías externas",
   "type": "module",

@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel de tu bot</title>
+<style>
+:root{--fondo:#0b1622;--tarjeta:#142636;--borde:#2b4860;--texto:#f1f7fa;--suave:#a9bfce;--acento:#2fe59b;--sol:#ffd34d;--rojo:#ff8f8f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--texto);font:17px/1.5 system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:16px 24px;border-bottom:1px solid var(--borde)}
+h1{font-size:1.3rem;margin:0 auto 0 0}h2{font-size:1.1rem;margin:0 0 12px}
+main{max-width:1240px;margin:auto;padding:24px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:24px;align-items:start}
+main[hidden]{display:none}
+.tarjeta{background:var(--tarjeta);border:1px solid var(--borde);border-radius:16px;padding:20px;margin-bottom:20px}
+label{display:block;margin-bottom:14px;font-weight:600}
+input,textarea{width:100%;margin-top:4px;padding:10px 12px;border-radius:10px;border:1px solid var(--borde);background:#0d1c29;color:var(--texto);font:inherit}
+::placeholder{color:#8aa3b4}
+button{font:inherit;font-weight:700;padding:10px 18px;border-radius:999px;border:1px solid var(--borde);background:#1d3a4f;color:var(--texto);cursor:pointer}
+button.fuerte,[aria-pressed=true]{background:var(--acento);border-color:var(--acento);color:#06231a}
+button.no{border-color:var(--rojo);color:var(--rojo)}
+:focus-visible{outline:3px solid var(--sol);outline-offset:2px}
+.fila{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.producto{display:grid;grid-template-columns:2fr 1fr 2fr auto;gap:8px;margin-bottom:8px}.producto input{margin:0}
+.elige{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.elige button{border-radius:14px;padding:16px}
+small{color:var(--suave);font-weight:400;display:block}
+#charla{height:380px;overflow:auto;display:flex;flex-direction:column;gap:8px;background:#0a1721;border-radius:12px;padding:12px;margin-bottom:12px}
+#charla p{margin:0;padding:8px 12px;border-radius:12px;max-width:88%;white-space:pre-wrap;overflow-wrap:anywhere;background:#1f3b4f;align-self:flex-start}
+#charla p.mio{background:#14704f;align-self:flex-end}
+.pedido p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 10px}
+.pedido.pendiente{border-color:var(--sol)}
+#aviso{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--texto);color:var(--fondo);padding:12px 22px;border-radius:12px;font-weight:700;max-width:90vw}
+#aviso:empty{display:none}
+.probar{position:sticky;top:24px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.producto{grid-template-columns:1fr 1fr}.probar{position:static}}
+</style>
+<header>
+  <h1>Panel de tu bot</h1>
+  <button id="ver-negocio" aria-pressed="true">Mi empresa</button>
+  <button id="ver-pedidos" aria-pressed="false">Pedidos <span id="cuantos"></span></button>
+</header>
+
+<main id="negocio">
+  <form id="formulario">
+    <h2>¿Qué tipo de negocio tienes?</h2>
+    <div class="elige" id="tipos"></div>
+    <div class="tarjeta">
+      <label>Nombre <input name="nombre" maxlength="100" required></label>
+      <label>¿Qué haces? <input name="descripcion" maxlength="500"></label>
+      <label>Horario <input name="horario" maxlength="300"></label>
+      <label>Dirección <input name="direccion" maxlength="300"></label>
+      <label><span id="t-entrega">Entrega</span> <input name="entrega" maxlength="300"></label>
+      <label>Formas de pago <input name="pago" maxlength="300"></label>
+      <label>Contacto para el cliente <input name="contacto" maxlength="200"></label>
+      <label>Moneda <input name="moneda" maxlength="30" placeholder="Pesos"></label>
+    </div>
+    <div class="tarjeta">
+      <h2 id="t-productos">Productos</h2>
+      <div id="productos"></div>
+      <button type="button" id="otro">+ Agregar</button>
+    </div>
+    <div class="tarjeta">
+      <h2>¿Aceptas ofertas?</h2>
+      <div class="fila">
+        <button type="button" id="fijo">Precio fijo</button>
+        <button type="button" id="negociable">Se puede negociar</button>
+      </div>
+      <small id="explica"></small>
+    </div>
+    <div class="tarjeta">
+      <label>Tu WhatsApp, para decidir los pedidos <input name="dueno" inputmode="tel" placeholder="56 9 1234 5678"><small>Con el código de país. El bot no se lo dice a los clientes.</small></label>
+      <label>Otras cosas que el bot debe saber <textarea name="notas" rows="4" maxlength="2000"></textarea><small>No escribas nada privado: un cliente podría lograr que el bot lo cuente.</small></label>
+    </div>
+    <button class="fuerte">Guardar</button>
+  </form>
+  <section class="tarjeta probar">
+    <h2>Pruébalo como cliente</h2>
+    <div id="charla" role="log" aria-label="Conversación de prueba" tabindex="0"></div>
+    <form id="probar" class="fila">
+      <input id="mensaje" aria-label="Mensaje de prueba" placeholder="Escribe como un cliente" maxlength="1000" required style="flex:1;margin:0;min-width:140px">
+      <button class="fuerte">Enviar</button>
+    </form>
+    <button type="button" id="limpiar">Empezar de nuevo</button>
+    <small>Usa lo último que guardaste. No crea pedidos ni escribe a nadie, pero gasta tu IA.</small>
+  </section>
+</main>
+
+<main id="pedidos" hidden style="grid-template-columns:minmax(0,1fr);max-width:820px"></main>
+<div id="aviso" role="status"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const TIPOS = {
+  Restaurante: ["🍕", "Menú", "Reparto o retiro", "Pizzas al horno de piedra", "Reparto hasta 4 km por 2.000", "Pepperoni", "Mediana, 8 porciones"],
+  Tienda: ["🛍️", "Productos", "Envío o retiro", "Zapatillas y ropa deportiva", "Envío a todo el país, 2 días", "Zapatillas Running", "Tallas 38 a 44"],
+  Servicios: ["🛠️", "Servicios", "Dónde atiendes", "Reparación de computadores", "A domicilio o en el taller", "Limpieza de PC", "Dura 1 hora"],
+  Otro: ["✨", "Productos o servicios", "Entrega", "Cuéntalo en una frase", "Cómo lo recibe el cliente", "Nombre", "Detalle"],
+};
+let tipo, negociar, ultimos = "", prueba = Date.now();
+const crear = (etiqueta, datos = {}, ...hijos) => { const e = Object.assign(document.createElement(etiqueta), datos); e.append(...hijos); return e; };
+
+let reloj;
+function avisar(t) { $("aviso").textContent = t; clearTimeout(reloj); reloj = setTimeout(() => ($("aviso").textContent = ""), 5000); }
+async function pedir(ruta, datos) {
+  const r = await fetch(ruta, datos && { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(datos) })
+    .catch(() => { throw new Error("El panel se cerró. Abre de nuevo su ventana."); });
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error);
+  return d;
+}
+
+// ---- Mi empresa ----
+function elegirTipo(t) {
+  tipo = TIPOS[t] ? t : "Otro";
+  const [, productos, entrega, hace, comoEntrega, nombre, detalle] = TIPOS[tipo];
+  for (const b of $("tipos").children) b.setAttribute("aria-pressed", b.value === tipo);
+  $("t-productos").textContent = productos;
+  $("t-entrega").textContent = entrega;
+  $("formulario").descripcion.placeholder = hace;
+  $("formulario").entrega.placeholder = comoEntrega;
+  for (const f of $("productos").children) { f.children[0].placeholder = nombre; f.children[2].placeholder = detalle; }
+}
+function elegirPrecio(v) {
+  negociar = v;
+  $("fijo").setAttribute("aria-pressed", !v);
+  $("negociable").setAttribute("aria-pressed", v);
+  $("explica").textContent = v ? "El cliente puede ofrecer otro precio. El bot te lo envía y tú aceptas, rechazas o propones otro." : "El bot no da descuentos ni recibe ofertas.";
+}
+function agregar(p = {}) {
+  const f = crear("div", { className: "producto" },
+    ...[["nombre", "Nombre"], ["precio", "Precio"], ["detalle", "Detalle"]].map(([c, t]) => crear("input", { name: "p-" + c, value: p[c] ?? "", ariaLabel: t, placeholder: t })),
+    crear("button", { type: "button", textContent: "×", ariaLabel: "Quitar", onclick: () => f.remove() }));
+  $("productos").append(f);
+  elegirTipo(tipo);
+  return f;
+}
+function mostrar(n) {
+  for (const c of $("formulario").elements) if (c.name && !c.name.startsWith("p-")) c.value = n[c.name] ?? "";
+  $("productos").replaceChildren();
+  elegirTipo(n.tipo);
+  n.productos.forEach(agregar);
+  elegirPrecio(n.negociar);
+}
+for (const [t, [icono]] of Object.entries(TIPOS)) $("tipos").append(crear("button", { type: "button", value: t, textContent: `${icono} ${t}`, onclick: () => elegirTipo(t) }));
+$("fijo").onclick = () => elegirPrecio(false);
+$("negociable").onclick = () => elegirPrecio(true);
+$("otro").onclick = () => agregar().firstChild.focus();
+$("formulario").onsubmit = async (e) => {
+  e.preventDefault();
+  const n = { tipo, negociar, productos: [...$("productos").children].map((f) => ({ nombre: f.children[0].value, precio: f.children[1].value, detalle: f.children[2].value })) };
+  for (const c of e.target.elements) if (c.name && !c.name.startsWith("p-")) n[c.name] = c.value;
+  try { mostrar((await pedir("/negocio", n)).negocio); avisar("Guardado. El bot ya lo sabe."); } catch (x) { avisar(x.message); }
+};
+
+// ---- Prueba ----
+function decir(t, mio) { const p = crear("p", { textContent: t, className: mio ? "mio" : "" }); $("charla").append(p); p.scrollIntoView({ block: "nearest" }); return p; }
+$("probar").onsubmit = async (e) => {
+  e.preventDefault();
+  const texto = $("mensaje").value.trim(), boton = e.submitter ?? e.target.querySelector("button");
+  if (!texto || boton.disabled) return;
+  $("mensaje").value = "";
+  decir(texto, true);
+  const p = decir("…");
+  boton.disabled = true;
+  try { p.textContent = (await pedir("/probar", { id: prueba, texto })).texto; } catch (x) { p.textContent = x.message; }
+  boton.disabled = false;
+  p.scrollIntoView({ block: "nearest" });
+};
+$("limpiar").onclick = () => { prueba = Date.now(); $("charla").replaceChildren(); $("mensaje").focus(); };
+
+// ---- Pedidos ----
+function tarjeta(p) {
+  const nota = crear("input", { placeholder: "Mensaje para el cliente (por ejemplo: te lo dejo en 24.000)", maxLength: 1000, ariaLabel: `Mensaje para el pedido ${p.n}` });
+  const boton = (accion, t, clase) => crear("button", { type: "button", textContent: t, className: clase, onclick: async (e) => {
+    e.target.disabled = true;
+    try { avisar((await pedir("/pedido", { n: p.n, accion, texto: nota.value, version: p.version })).texto); nota.value = ""; } catch (x) { avisar(x.message); }
+    e.target.disabled = false;
+    ultimos = ""; cargar(true);
+  } });
+  const abierto = p.estado === "pendiente";
+  return crear("article", { className: "tarjeta pedido " + p.estado },
+    crear("h2", { textContent: `Pedido ${p.n}: ${p.estado}` }),
+    crear("p", { textContent: `${[p.nombre, p.telefono && "+" + p.telefono].filter(Boolean).join(", ") || "Cliente sin teléfono visible"}\n${p.detalle}\nTotal: ${p.total}` }),
+    ...p.mensajes.map((t) => crear("p", { textContent: "Le escribiste: " + t })),
+    crear("label", {}, nota),
+    crear("div", { className: "fila" }, ...(abierto ? [boton("si", "Aceptar", "fuerte"), boton("no", "Rechazar", "no")] : []), boton("responder", "Responder", "")));
+}
+async function cargar(forzar) {
+  const d = await pedir("/datos");
+  d.pedidos.sort((a, b) => (b.estado === "pendiente") - (a.estado === "pendiente")); // primero lo que espera tu decisión
+  const n = d.pedidos.filter((p) => p.estado === "pendiente").length;
+  $("cuantos").textContent = n ? `(${n})` : "";
+  const ahora = JSON.stringify(d.pedidos);
+  // No se redibuja mientras escribes un mensaje para un cliente.
+  const escribiendo = [...$("pedidos").querySelectorAll("input")].some((i) => i.value || i === document.activeElement);
+  if (ahora !== ultimos && (forzar || !escribiendo)) {
+    ultimos = ahora;
+    $("pedidos").replaceChildren(...(d.pedidos.length ? d.pedidos.map(tarjeta) : [crear("p", { textContent: "Todavía no hay pedidos. Aparecerán aquí cuando un cliente confirme uno por WhatsApp." })]));
+  }
+  return d;
+}
+function ver(cual) {
+  for (const v of ["negocio", "pedidos"]) { $(v).hidden = v !== cual; $("ver-" + v).setAttribute("aria-pressed", v === cual); }
+}
+$("ver-negocio").onclick = () => ver("negocio");
+$("ver-pedidos").onclick = () => ver("pedidos");
+cargar().then((d) => mostrar(d.negocio)).catch((x) => avisar(x.message));
+setInterval(() => cargar().catch(() => {}), 4000);
+</script>
+</html>

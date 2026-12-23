@@ -1,0 +1,20 @@
+{
+  "tipo": "Restaurante",
+  "nombre": "Pizzería La Esquina (ejemplo ficticio)",
+  "descripcion": "Pizzas medianas de 8 porciones. No hay opción sin gluten.",
+  "horario": "Martes a domingo, de 12:00 a 22:00. Lunes cerrado.",
+  "direccion": "Calle Ejemplo 123",
+  "entrega": "Reparto hasta 4 km por 2.000. Demora entre 40 y 60 minutos. También se puede retirar en el local.",
+  "pago": "Efectivo, débito y transferencia. Se paga al recibir.",
+  "contacto": "600 000 0000 (número de ejemplo)",
+  "moneda": "Pesos",
+  "productos": [
+    { "nombre": "Margarita", "precio": "8.900", "detalle": "" },
+    { "nombre": "Pepperoni", "precio": "10.900", "detalle": "" },
+    { "nombre": "Vegetariana", "precio": "10.500", "detalle": "" },
+    { "nombre": "Bebida de 1,5 litros", "precio": "2.500", "detalle": "" }
+  ],
+  "negociar": false,
+  "notas": "",
+  "dueno": ""
+}
