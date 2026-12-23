@@ -6,7 +6,7 @@ Responde las consultas de tu negocio por WhatsApp. Tú pones tus claves, eliges 
 
 ## 1. Pruébalo en la terminal
 
-Necesitas [Node.js](https://nodejs.org) 22 o superior.
+Necesitas [Node.js](https://nodejs.org) 22 o superior. En Windows se instala con `winget install OpenJS.NodeJS.LTS`; después abre una terminal nueva.
 
 1. Descarga el proyecto: botón verde **Code** y luego **Download ZIP**. Descomprímelo, entra en la carpeta, haz clic derecho y elige **Abrir en Terminal**.
 2. Crea tu archivo de claves y ábrelo:
@@ -47,14 +47,14 @@ Meta cambia sus menús a menudo. Si algo no coincide, sigue su [guía oficial](h
 
 | Dato | Dónde está |
 |---|---|
-| `WHATSAPP_TOKEN` | Configuración de la API, **Generar token**. Vence en pocas horas: mira el paso 4 |
-| `WHATSAPP_PHONE_ID` | Ahí mismo: identificador del número de teléfono. No es el teléfono |
-| `WHATSAPP_CUENTA_ID` | Ahí mismo: identificador de la cuenta de WhatsApp Business |
+| `WHATSAPP_TOKEN` | **Casos de uso**, **Personalizar**, **Paso 1. Pruébalo**: botón **Generar token**. Vence en pocas horas: mira el paso 4 |
+| `WHATSAPP_PHONE_ID` | Ahí mismo: *Phone Number ID*. No es el teléfono |
+| `WHATSAPP_CUENTA_ID` | Ahí mismo: *Identificador de la cuenta de mensajes* |
 | `WHATSAPP_APP_ID` | Configuración de la app, **Básica**: identificador de la app |
 | `WHATSAPP_APP_SECRET` | Ahí mismo: clave secreta. Permite descartar mensajes falsos |
 | `WHATSAPP_VERIFY_TOKEN` | Una palabra larga que inventas tú |
 
-4. Para dejarlo encendido necesitas un token que dure. En la [configuración del negocio](https://business.facebook.com/settings), entra en **Usuarios del sistema**, crea uno, asígnale la app y la cuenta de WhatsApp con control total, y genera un token con los permisos `business_management`, `whatsapp_business_messaging` y `whatsapp_business_management`. [Guía de Meta](https://developers.facebook.com/documentation/business-messaging/whatsapp/access-tokens).
+4. Para dejarlo encendido necesitas un token que dure. En la [configuración del negocio](https://business.facebook.com/settings), entra en **Usuarios del sistema**, crea uno, asígnale la app y la cuenta de WhatsApp con control total, y genera un token con los permisos `business_management`, `whatsapp_business_messaging` y `whatsapp_business_management`. La guía de Meta usa una duración de 60 días: anota la fecha para renovarlo. [Guía de Meta](https://developers.facebook.com/documentation/business-messaging/whatsapp/access-tokens).
 5. En **Publicar**, publica la app. Mientras esté sin publicar, Meta no entrega mensajes reales, ni siquiera los tuyos. Te pedirá la dirección de una política de privacidad: escribe la tuya. `privacidad.html` es la de nuestra demostración y sirve de ejemplo.
 
 ## 4. Enciéndelo
